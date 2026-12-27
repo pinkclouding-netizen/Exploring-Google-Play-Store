@@ -1,0 +1,6 @@
+{
+  "name": "MultiCalc",
+  "description": "Run 2 or 3 simple calculators simultaneously on one screen with live sync, totals, and split keypads.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

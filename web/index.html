@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MultiCalc</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Brand Bar -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-badge">
+          <img src="icon.png" alt="MultiCalc logo" />
+        </div>
+        <h1 class="brand-title">MultiCalc</h1>
+      </div>
+
+      <div class="top-actions">
+        <button
+          id="resetAllBtn"
+          class="icon-btn hidden"
+          type="button"
+          aria-label="Reset all calculators"
+          title="Reset all"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+
+        <button
+          id="historyBtn"
+          class="icon-btn"
+          type="button"
+          aria-label="Calculation history"
+          title="History"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          <span id="historyDot" class="history-dot hidden" aria-hidden="true"></span>
+        </button>
+
+        <button
+          id="themeToggleBtn"
+          class="icon-btn"
+          type="button"
+          aria-label="Toggle light and dark theme"
+          title="Toggle theme"
+        >
+          <svg id="themeIconDark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg id="themeIconLight" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Calculator Count Selector (1–4) + Box / List Toggle -->
+    <nav class="count-bar" aria-label="Calculator layout controls">
+      <div class="count-group">
+        <span class="count-label">Calculators</span>
+        <div class="count-segmented" role="group" aria-label="Number of calculators">
+          <button class="count-seg" data-count="1" type="button" aria-label="1 calculator">1</button>
+          <button class="count-seg" data-count="2" type="button" aria-label="2 calculators">2</button>
+          <button class="count-seg" data-count="3" type="button" aria-label="3 calculators">3</button>
+          <button class="count-seg" data-count="4" type="button" aria-label="4 calculators">4</button>
+        </div>
+      </div>
+
+      <div class="layout-toggle-wrap" id="layoutToggleWrap">
+        <span class="pulse-halo hidden" id="layoutPulseHalo" aria-hidden="true"></span>
+        <button
+          id="modeToggleBtn"
+          class="icon-btn"
+          type="button"
+          aria-label="Switch to list view"
+          title="Switch box or list view"
+        >
+          <!-- Box mode icon (squares) -->
+          <svg id="iconBoxMode" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="3" y="3" width="8" height="8" rx="2" />
+            <rect x="13" y="3" width="8" height="8" rx="2" />
+            <rect x="3" y="13" width="8" height="8" rx="2" />
+            <rect x="13" y="13" width="8" height="8" rx="2" />
+          </svg>
+          <!-- List mode icon (two stacked rectangles) -->
+          <svg id="iconListMode" class="hidden" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="8" rx="2" />
+            <rect x="3" y="13" width="18" height="8" rx="2" />
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="workspace" id="workspace">
+      <!-- Box Mode (Shared Keypad + Adjustable Split) -->
+      <section class="box-layout" id="boxLayout">
+        <div class="board-area" id="boardArea">
+          <div class="panes-container" id="boxPanes"></div>
+
+          <!-- Combined Summary Bar -->
+          <button class="summary-bar hidden" id="summaryBar" type="button" aria-label="Open combined summary">
+            <div class="summary-pills">
+              <span class="summary-label" id="summaryLabel">SUM</span>
+              <span class="summary-value" id="summaryValue">0</span>
+            </div>
+            <span class="summary-meta" id="summaryMeta">2 active ›</span>
+          </button>
+        </div>
+
+        <!-- Shared Keypad with Draggable Split Handle -->
+        <section class="keypad-sheet" id="keypadSheet" aria-label="Shared calculator keypad">
+          <div
+            class="split-handle"
+            id="splitHandle"
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label="Drag to resize calculation board and keypad"
+            title="Drag to resize · Double-click to reset"
+            tabindex="0"
+          >
+            <span class="handle-pill"></span>
+            <span class="ratio-badge hidden" id="ratioBadge">54%</span>
+          </div>
+
+          <div class="keypad-target-row">
+            <div class="target-indicator" id="targetIndicator"></div>
+            <button
+              id="syncAllBtn"
+              class="sync-btn"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              aria-label="Sync all calculators"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 2v6h-6" />
+                <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                <path d="M3 22v-6h6" />
+                <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+              </svg>
+              <span id="syncAllLabel">Sync</span>
+            </button>
+          </div>
+
+          <div class="keypad-grid shared-grid" id="sharedKeypad"></div>
+        </section>
+      </section>
+
+      <!-- List Mode (Each Calculator Has Its Own Keypad) -->
+      <section class="list-layout hidden" id="listLayout">
+        <div class="list-panes" id="listPanes"></div>
+        <button
+          id="scrollDownPrompt"
+          class="scroll-down-btn hidden"
+          type="button"
+          aria-label="Scroll down to view more calculators"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4v15" />
+            <path d="M6 13l6 6 6-6" />
+          </svg>
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <!-- First-Time Quick Guide Overlay -->
+  <div class="overlay hidden" id="guideOverlay" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="guide-card">
+      <div class="guide-header">
+        <div>
+          <h2 id="guideTitle">Quick guide</h2>
+          <p class="guide-sub">Switch calculator counts and layouts anytime</p>
+        </div>
+        <div class="guide-pointer-up" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20V5" />
+            <path d="M6 11l6-6 6 6" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Box mode animated demo -->
+      <div class="guide-row">
+        <div class="guide-demo-box" id="guideDemoBox" data-demo="4">
+          <div class="mini-pane lane-0"></div>
+          <div class="mini-pane lane-1"></div>
+          <div class="mini-pane lane-2"></div>
+          <div class="mini-pane lane-3"></div>
+        </div>
+        <div class="guide-copy">
+          <div class="guide-copy-title">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="3" y="3" width="8" height="8" rx="2" />
+              <rect x="13" y="3" width="8" height="8" rx="2" />
+              <rect x="3" y="13" width="8" height="8" rx="2" />
+              <rect x="13" y="13" width="8" height="8" rx="2" />
+            </svg>
+            <span>Box view</span>
+          </div>
+          <p>Use the upper-left <strong>1 2 3 4</strong> numbers to divide the screen into 1–4 boxes.</p>
+        </div>
+      </div>
+
+      <!-- List mode animated demo with big downward arrow -->
+      <div class="guide-row">
+        <div class="guide-demo-list">
+          <div class="mini-list-track">
+            <div class="mini-list-item lane-0"></div>
+            <div class="mini-list-item lane-1"></div>
+            <div class="mini-list-item lane-2"></div>
+          </div>
+          <span class="mini-arrow-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4v15" />
+              <path d="M6 13l6 6 6-6" />
+            </svg>
+          </span>
+        </div>
+        <div class="guide-copy">
+          <div class="guide-copy-title">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="8" rx="2" />
+              <rect x="3" y="13" width="18" height="8" rx="2" />
+            </svg>
+            <span>List view</span>
+          </div>
+          <div class="big-arrow-prompt" aria-label="Scroll down for more calculators">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4v15" />
+              <path d="M6 13l6 6 6-6" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-actions">
+        <button id="guideTryListBtn" class="btn-outline" type="button">Try list view</button>
+        <button id="guideDoneBtn" class="btn-primary" type="button">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Sheet Modal -->
+  <div class="overlay hidden" id="historyOverlay" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <div class="sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="historyTitle">Calculation history</h2>
+        <div class="sheet-header-actions">
+          <button id="clearHistoryBtn" class="text-danger-btn hidden" type="button">Clear all</button>
+          <button id="closeHistoryBtn" class="icon-btn" type="button" aria-label="Close history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-chips" id="historyFilters" role="tablist" aria-label="Filter history by calculator"></div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- Summary Sheet Modal -->
+  <div class="overlay hidden" id="summaryOverlay" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+    <div class="sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h2 id="summaryTitle">Combined readout</h2>
+        <button id="closeSummaryBtn" class="icon-btn" type="button" aria-label="Close summary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="summary-grid" id="summaryGrid"></div>
+    </div>
+  </div>
+
+  <!-- Rename Dialog -->
+  <div class="overlay hidden" id="renameOverlay" role="dialog" aria-modal="true" aria-labelledby="renameTitle">
+    <div class="dialog">
+      <h2 id="renameTitle">Rename calculator</h2>
+      <input id="renameInput" class="text-input" type="text" maxlength="20" placeholder="Calculator name" />
+      <div class="dialog-actions">
+        <button id="renameCancelBtn" class="btn-outline" type="button">Cancel</button>
+        <button id="renameSaveBtn" class="btn-primary" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Dialog (Clear History / Reset All) -->
+  <div class="overlay hidden" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="dialog">
+      <h2 id="confirmTitle">Confirm</h2>
+      <p id="confirmMessage" class="dialog-message"></p>
+      <div class="dialog-actions">
+        <button id="confirmCancelBtn" class="btn-outline" type="button">Cancel</button>
+        <button id="confirmActionBtn" class="btn-danger" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast / Snackbar with Optional Undo -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite">
+    <span id="toastMessage"></span>
+    <button id="toastUndoBtn" class="toast-action hidden" type="button">Undo</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
